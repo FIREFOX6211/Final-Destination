@@ -385,6 +385,17 @@ body[data-theme="cyan"] .hero h1 i,body[data-theme="green"] .hero h1 i,body[data
   .hero .core,.hero .planet::before,.hero .planet::after{animation:none}
   .game-card,.button,.browser-tab{transition:none}
 }
+.admin-dialog{width:min(520px,calc(100% - 28px))}
+.admin-dialog [hidden]{display:none!important}
+.admin-login label{display:block;margin:14px 0 6px;font-size:12px}
+.admin-login input{width:100%;border:1px solid var(--line);border-radius:6px;background:#090a10;color:var(--text);padding:11px;font:inherit}
+.admin-login .button{margin-top:12px}
+.admin-error,.admin-status{min-height:18px;margin:9px 0 0;color:#ff9dbb;font-size:12px}
+.admin-status{color:var(--muted)}
+.admin-warning{padding:10px;border:1px solid #ffc36b44;border-radius:6px;color:#ffd18d;font-size:11px}
+.admin-scores{margin:14px 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.admin-scores li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font:11px 'DM Mono'}
+.admin-scores li span:last-child{color:var(--cyan)}
 </style>
 </head>
 <body>
@@ -506,8 +517,85 @@ function cipherStart(){cipherGrid.style.display='grid';cipherSignal=[];cipherInp
 function cipherAddStep(){cipherSignal.push(Math.floor(Math.random()*9))}
 function cipherShow(){cipherShowing=true;$('status').textContent='DECODE';let i=0;cipherGrid.querySelectorAll('button').forEach(b=>b.classList.remove('active','correct'));let timer=setInterval(()=>{cipherGrid.querySelectorAll('button').forEach(b=>b.classList.remove('active'));if(i>=cipherSignal.length){clearInterval(timer);cipherShowing=false;$('status').textContent='RE-ENTER';return}let b=cipherGrid.querySelector('[data-cipher="'+cipherSignal[i]+'"]');b.classList.add('active');tone(cipherSignal[i]%4);setTimeout(()=>b.classList.remove('active'),300);i++},620)}
 cipherGrid.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(cipherShowing||game!=='cipher'||!modal.classList.contains('open'))return;let i=Number(b.dataset.cipher);b.classList.add('correct');setTimeout(()=>b.classList.remove('correct'),220);tone(i%4);if(i!==cipherSignal[cipherInput.length]){running=false;$('status').textContent='CIPHER LOST';cipherGrid.style.display='none';overlay.style.display='grid';$('overlayTitle').textContent='Decryption failed';$('overlayText').textContent=`Pattern length ${cipherSignal.length-1}`;$('start').textContent='TRY AGAIN';return}cipherInput.push(i);if(cipherInput.length===cipherSignal.length){score+=150;updateHud();cipherInput=[];$('status').textContent='NEXT CIPHER';setTimeout(()=>{cipherAddStep();cipherShow()},700)}});
-let drag=false;canvas.onpointerdown=e=>{drag=true;try{canvas.setPointerCapture?.(e.pointerId)}catch(error){/* Pointer capture is optional. */}movePointer(e);if(game==='orbit')fireOrbit(e)};canvas.onpointermove=e=>{if(drag||game==='orbit')movePointer(e)};canvas.onpointerup=e=>{drag=false;try{if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId)}catch(error){/* Pointer capture is optional. */}};canvas.onpointercancel=()=>drag=false;function movePointer(e){let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*450;if(game==='gravity'||game==='neon'||game==='orbit'){player.x=x;if(game==='gravity'||game==='orbit')player.y=y}}
 function fireOrbit(e){if(!running)return;let dx=player.x-400,dy=player.y-225,n=Math.max(1,Math.hypot(dx,dy));objects.push({kind:'bullet',x:400,y:225,vx:dx/n*620,vy:dy/n*620,r:5});tone(3)}
+const adminButton=document.createElement('button');
+adminButton.className='settings-button browser-tab';
+adminButton.type='button';
+adminButton.textContent='Admin';
+adminButton.setAttribute('aria-haspopup','dialog');
+adminButton.setAttribute('aria-label','Open admin console');
+document.querySelector('.links').appendChild(adminButton);
+const adminDialog=document.createElement('dialog');
+adminDialog.className='settings-dialog admin-dialog';
+adminDialog.setAttribute('aria-labelledby','adminTitle');
+adminDialog.innerHTML=`<div class="head"><strong id="adminTitle">ADMIN CONSOLE</strong><button class="close" type="button" aria-label="Close admin console">×</button></div><div class="settings-body"><form class="admin-login" id="adminLoginForm"><h2>Admin access</h2><p>Enter the password to open the local console.</p><label for="adminPassword">Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" required><p class="admin-error" id="adminLoginError" role="alert"></p><button class="button" type="submit">UNLOCK CONSOLE</button></form><section id="adminPanel" hidden><h2>Arcade data</h2><p>Saved scores and preferences on this device.</p><p class="admin-warning">This static page checks access in your browser; it does not provide server-side security.</p><ul class="admin-scores" id="adminScores"></ul><p class="admin-status" id="adminStatus" role="status"></p><div class="settings-actions"><button id="clearAdminData" type="button">CLEAR SAVED DATA</button><button id="adminLogout" type="button">LOG OUT</button></div></section></div>`;
+document.body.appendChild(adminDialog);
+const adminLoginForm=adminDialog.querySelector('#adminLoginForm');
+const adminPanel=adminDialog.querySelector('#adminPanel');
+const adminLoginError=adminDialog.querySelector('#adminLoginError');
+const adminStatus=adminDialog.querySelector('#adminStatus');
+const adminPassword=adminDialog.querySelector('#adminPassword');
+adminButton.onclick=()=>{adminDialog.showModal();adminPassword.focus()};
+adminDialog.querySelector('.close').onclick=()=>adminDialog.close();
+adminDialog.querySelector('#adminLogout').onclick=()=>adminDialog.close();
+adminDialog.addEventListener('click',event=>{if(event.target===adminDialog)adminDialog.close()});
+adminDialog.addEventListener('close',()=>{adminLoginForm.hidden=false;adminPanel.hidden=true;adminLoginForm.reset();adminLoginError.textContent='';adminStatus.textContent=''});
+adminLoginForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  adminLoginError.textContent='';
+  if(!globalThis.crypto?.subtle){adminLoginError.textContent='Password verification is unavailable in this browser context.';return}
+  try{
+    const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(adminPassword.value));
+    const hash=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+    if(hash!=='d3ed86d5d63d3f8a2c646e923cefeafb76a25723436b02be38fc4071f1af802f'){
+      adminLoginError.textContent='Incorrect password.';
+      adminPassword.select();
+      return;
+    }
+    adminPassword.value='';
+    adminLoginForm.hidden=true;
+    adminPanel.hidden=false;
+    renderAdminScores();
+    adminDialog.querySelector('#clearAdminData').focus();
+  }catch(error){
+    console.error('Unable to verify admin password.',error);
+    adminLoginError.textContent='Unable to verify the password in this browser.';
+  }
+});
+function renderAdminScores(){
+  const scoreList=adminDialog.querySelector('#adminScores');
+  scoreList.replaceChildren();
+  try{
+    Object.entries(names).forEach(([id,label])=>{
+      const saved=localStorage.getItem(`fd-${id}-best`);
+      const value=Number(saved);
+      const item=document.createElement('li');
+      const gameName=document.createElement('span');
+      const highScore=document.createElement('span');
+      gameName.textContent=label;
+      highScore.textContent=String(saved!==null&&Number.isFinite(value)?Math.max(0,Math.floor(value)):0).padStart(4,'0');
+      item.append(gameName,highScore);
+      scoreList.appendChild(item);
+    });
+    adminStatus.textContent='';
+    return true;
+  }catch(error){
+    console.error('Unable to read saved arcade data.',error);
+    adminStatus.textContent='Unable to read saved arcade data in this browser.';
+    return false;
+  }
+}
+adminDialog.querySelector('#clearAdminData').onclick=()=>{
+  if(!window.confirm('Clear saved arcade scores and preferences on this device?'))return;
+  const keysToClear=[...Object.keys(names).map(id=>`fd-${id}-best`),'fd-setting-sound','fd-setting-volume','fd-setting-motion','fd-setting-theme'];
+  try{
+    keysToClear.forEach(key=>localStorage.removeItem(key));
+    if(renderAdminScores())adminStatus.textContent='Saved scores and preferences were cleared on this device.';
+  }catch(error){
+    console.error('Unable to clear saved arcade data.',error);
+    adminStatus.textContent='Unable to clear saved arcade data in this browser.';
+  }
+};
 })();
 </script>
 </body>
