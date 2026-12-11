@@ -18,11 +18,20 @@
 .settings-body{padding:18px}
 .settings-body h2{margin:0 0 5px;font-size:22px}
 .settings-body>p{margin:0 0 18px;color:var(--muted);font-size:12px}
+.settings-group{margin-top:16px}
+.settings-group h3{margin:0;padding:0 0 6px;color:#cbbcff;font:10px 'DM Mono';letter-spacing:.11em;text-transform:uppercase}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line);font-size:13px}
 .setting-row label{font-weight:600}
 .setting-row small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}
 .setting-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--violet)}
+.setting-range{display:flex;align-items:center;gap:10px;min-width:160px}
+.setting-range input{width:125px;accent-color:var(--violet)}
+.setting-range output{min-width:35px;color:var(--muted);font:11px 'DM Mono';text-align:right}
 .setting-row select{max-width:145px;border:1px solid var(--line);border-radius:6px;background:#090a10;color:var(--text);padding:8px}
+.settings-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.settings-actions button{border:1px solid var(--line);border-radius:6px;background:#171925;color:var(--text);padding:9px 11px;font:inherit;font-size:11px;cursor:pointer}
+.settings-actions .test-sound{border-color:#6be7ff44;color:var(--cyan)}
+.settings-actions button:disabled{opacity:.45;cursor:not-allowed}
 .settings-dialog .close{border-radius:5px;width:32px;height:32px}
 .settings-dialog :focus-visible,.settings-button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 body[data-theme="cyan"] .button{background:#6be7ff}
@@ -31,6 +40,9 @@ body[data-theme="cyan"] .tag{border-color:#6be7ff55}
 body[data-theme="green"] .button{background:#99f2c4}
 body[data-theme="green"] .hero h1 i,body[data-theme="green"] .logo span{color:#99f2c4}
 body[data-theme="green"] .tag{border-color:#99f2c455}
+body[data-theme="amber"] .button{background:#ffc36b}
+body[data-theme="amber"] .hero h1 i,body[data-theme="amber"] .logo span{color:#ffc36b}
+body[data-theme="amber"] .tag{border-color:#ffc36b55}
 html[data-reduced-motion="true"],html[data-reduced-motion="true"] *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 .resource-viewer{padding:22px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#141625,#0d1019)}
 .resource-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:15px 0}
@@ -58,7 +70,7 @@ html[data-reduced-motion="true"],html[data-reduced-motion="true"] *{scroll-behav
 <section class="wrap section" id="credits"><div class="eyebrow">THE PERSON BEHIND THE PORTAL</div><h2>Credits</h2><div class="credits"><span class="eyebrow">CREATOR</span><strong>_DEATH_</strong></div></section></main>
 <footer class="wrap footer"><span>© <span id="year"></span> THE FINAL DESTINATION</span><a href="#top">BACK TO TOP ↑</a></footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box"><div class="head"><strong id="title">GAME</strong><button class="close" id="close" aria-label="Close">×</button></div><div class="game-area"><div class="hud"><span>SCORE <b id="score">0000</b></span><span>BEST <b id="best">0000</b></span><span id="status">READY</span></div><div class="canvas-wrap"><canvas id="canvas" width="800" height="450"></canvas><div class="overlay" id="overlay"><div><h3 id="overlayTitle">Ready?</h3><p id="overlayText"></p><button class="button" id="start">START</button></div></div><div class="signal-pad" id="signalPad"><button data-tone="0" aria-label="Blue"></button><button data-tone="1" aria-label="Pink"></button><button data-tone="2" aria-label="Green"></button><button data-tone="3" aria-label="Purple"></button></div><div class="cipher-grid" id="cipherGrid"></div></div><div class="controls" id="controls"></div></div></div></div>
-<dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle"><div class="head"><strong id="settingsTitle">ARCADE SETTINGS</strong><button class="close" id="closeSettings" type="button" aria-label="Close settings">×</button></div><div class="settings-body"><h2>Make it yours.</h2><p>Preferences are saved on this device.</p><div class="setting-row"><div><label for="soundSetting">Sound effects</label><small>Game tones and feedback sounds</small></div><input id="soundSetting" type="checkbox"></div><div class="setting-row"><div><label for="motionSetting">Reduce motion</label><small>Minimize interface animation and scrolling</small></div><input id="motionSetting" type="checkbox"></div><div class="setting-row"><div><label for="themeSetting">Accent color</label><small>Choose the arcade highlight color</small></div><select id="themeSetting"><option value="violet">Violet</option><option value="cyan">Cyan</option><option value="green">Mint</option></select></div></div></dialog>
+<dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle"><div class="head"><strong id="settingsTitle">ARCADE SETTINGS</strong><button class="close" id="closeSettings" type="button" aria-label="Close settings">×</button></div><div class="settings-body"><h2>Make it yours.</h2><p>Preferences are saved on this device.</p><section class="settings-group" aria-labelledby="soundGroup"><h3 id="soundGroup">Audio</h3><div class="setting-row"><div><label for="soundSetting">Sound effects</label><small>Game tones and feedback sounds</small></div><input id="soundSetting" type="checkbox"></div><div class="setting-row"><div><label for="volumeSetting">Master volume</label><small>Adjust game sound level</small></div><div class="setting-range"><input id="volumeSetting" type="range" min="0" max="100" step="5" aria-label="Master volume"><output id="volumeValue" for="volumeSetting">80%</output></div></div></section><section class="settings-group" aria-labelledby="appearanceGroup"><h3 id="appearanceGroup">Appearance</h3><div class="setting-row"><div><label for="themeSetting">Accent color</label><small>Choose the arcade highlight color</small></div><select id="themeSetting"><option value="violet">Violet</option><option value="cyan">Cyan</option><option value="green">Mint</option><option value="amber">Amber</option></select></div></section><section class="settings-group" aria-labelledby="accessibilityGroup"><h3 id="accessibilityGroup">Accessibility</h3><div class="setting-row"><div><label for="motionSetting">Reduce motion</label><small>Minimize interface animation and scrolling</small></div><input id="motionSetting" type="checkbox"></div></section><div class="settings-actions"><button id="resetSettings" type="button">RESET PREFERENCES</button><button class="test-sound" id="testSound" type="button">TEST SOUND</button></div></div></dialog>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d'),modal=$('modal'),overlay=$('overlay'),pad=$('signalPad');$('year').textContent=new Date().getFullYear();let game='',running=false,raf=0,last=0,time=0,score=0,best=0,keys={},objects=[],player={x:400,y:390,lane:1},pointer=false,boost=false,spawn=0,signal=[],input=[],showing=false;
 const names={neon:'NEON DRIFT',gravity:'GRAVITY GARDEN',pixel:'PIXEL RUNNER',signal:'SIGNAL LOST',cipher:'HEX CIPHER',orbit:'ORBIT STRIKE'};
@@ -76,13 +88,19 @@ $('resourceSelect').onchange=e=>{
   resourceLink.textContent=resource?'OPEN RESOURCE ↗':'BROWSE PHET CATALOG ↗';
 };
 let soundEnabled=localStorage.getItem('fd-setting-sound')!=='off';
-const settingsDialog=$('settingsDialog'),soundSetting=$('soundSetting'),motionSetting=$('motionSetting'),themeSetting=$('themeSetting');
+let soundVolume=(()=>{const stored=localStorage.getItem('fd-setting-volume'),value=stored===null?80:Number(stored);return Number.isFinite(value)?Math.max(0,Math.min(100,value)):80})();
+const settingsDialog=$('settingsDialog'),soundSetting=$('soundSetting'),volumeSetting=$('volumeSetting'),volumeValue=$('volumeValue'),motionSetting=$('motionSetting'),themeSetting=$('themeSetting');
 function applySettings(){
   soundSetting.checked=soundEnabled;
+  volumeSetting.value=String(soundVolume);
+  volumeValue.value=`${soundVolume}%`;
+  volumeValue.textContent=`${soundVolume}%`;
+  volumeSetting.disabled=!soundEnabled;
+  $('testSound').disabled=!soundEnabled;
   motionSetting.checked=localStorage.getItem('fd-setting-motion')==='on'||(localStorage.getItem('fd-setting-motion')===null&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.dataset.reducedMotion=motionSetting.checked?'true':'false';
   const theme=localStorage.getItem('fd-setting-theme');
-  themeSetting.value=['cyan','green'].includes(theme)?theme:'violet';
+  themeSetting.value=['cyan','green','amber'].includes(theme)?theme:'violet';
   document.body.dataset.theme=themeSetting.value;
 }
 applySettings();
@@ -91,8 +109,11 @@ $('openSettings').onclick=()=>settingsDialog.showModal();
 $('closeSettings').onclick=()=>settingsDialog.close();
 settingsDialog.onclick=e=>{if(e.target===settingsDialog)settingsDialog.close()};
 soundSetting.onchange=()=>{soundEnabled=soundSetting.checked;saveSetting('fd-setting-sound',soundEnabled?'on':'off')};
+volumeSetting.oninput=()=>{soundVolume=Number(volumeSetting.value);volumeValue.value=`${soundVolume}%`;volumeValue.textContent=`${soundVolume}%`;localStorage.setItem('fd-setting-volume',String(soundVolume))};
 motionSetting.onchange=()=>saveSetting('fd-setting-motion',motionSetting.checked?'on':'off');
 themeSetting.onchange=()=>saveSetting('fd-setting-theme',themeSetting.value);
+$('resetSettings').onclick=()=>{['fd-setting-sound','fd-setting-volume','fd-setting-motion','fd-setting-theme'].forEach(key=>localStorage.removeItem(key));soundEnabled=true;soundVolume=80;applySettings()};
+$('testSound').onclick=()=>tone(2);
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>openGame(b.dataset.game));$('close').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};document.addEventListener('keydown',e=>{if(settingsDialog.open)return;keys[e.key.toLower]=true;if(e.key==='Escape')close();if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','A','D'].includes(e.key))e.preventDefault()});document.addEventListener('keyup',e=>keys[e.key.toLower]=false);
 function openGame(type){game=type;$('title').textContent=names[type];$('overlayTitle').textContent=names[type];$('status').textContent='READY';score=0;$('score').textContent='0000';best=Number(localStorage.getItem('fd-'+game+'-best')||0);$('best').textContent=String(best).padStart(4,'0');overlay.style.display='grid';pad.style.display='none';$('cipherGrid').style.display='none';objects=[];time=0;player={x:400,y:type==='orbit'?225:390,lane:1};if(type==='neon')$('overlayText').textContent='Dodge asteroids, collect orbs, and hold Space to accelerate.';if(type==='gravity')$('overlayText').textContent='Move the glowing planet, collect stars, and avoid dark gravity wells.';if(type==='pixel')$('overlayText').textContent='Use Left/Right to switch lanes and Up/Space to jump.';if(type==='signal')$('overlayText').textContent='Watch the sequence, then repeat it.';if(type==='cipher')$('overlayText').textContent='Memorize the highlighted cells, then repeat the encrypted sequence.';if(type==='orbit')$('overlayText').textContent='Move the pointer and click or tap to fire at approaching breach units.';setupControls();modal.classList.add('open');drawFrame()}
 function close(){running=false;cancelAnimationFrame(raf);modal.classList.remove('open')}
@@ -138,7 +159,7 @@ function orbit(dt){
 }
 function drawFrame(){bg();if(game==='orbit'){ctx.strokeStyle='#6be7ff33';ctx.beginPath();ctx.arc(400,225,115,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#6be7ff';ctx.shadowColor='#6be7ff';ctx.shadowBlur=28;ctx.beginPath();ctx.arc(400,225,22,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#dbe8ff';ctx.beginPath();ctx.moveTo(400,225);ctx.lineTo(player.x,player.y);ctx.stroke()}if(game==='neon'||game==='gravity'||game==='pixel'){if(game==='neon'||game==='gravity'){ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#d9fbff';ctx.shadowColor='#6be7ff';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(14,14);ctx.lineTo(0,8);ctx.lineTo(-14,14);ctx.closePath();ctx.fill();ctx.restore()}if(game==='gravity'){ctx.beginPath();ctx.arc(player.x,player.y,13,0,Math.PI*2);ctx.fillStyle='#d7fbff';ctx.shadowColor='#6be7ff';ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0}if(game==='pixel'){ctx.fillStyle='#99f2c4';ctx.fillRect(player.x-16,player.y-23,32,46);ctx.fillStyle='#111';ctx.fillRect(player.x-10,player.y-15,6,6);ctx.fillRect(player.x+4,player.y-15,6,6)}objects.forEach(o=>{if(o.kind==='star'||o.kind==='coin'){ctx.fillStyle='#ffd866';ctx.shadowColor='#ffd866';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(o.x,o.y,o.r||7,0,Math.PI*2);ctx.fill()}else if(o.kind==='hole'||o.kind==='barrier'){ctx.fillStyle=o.kind==='hole'?'#9b62ce':'#ff5da8';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;if(o.kind==='barrier')ctx.fillRect(o.x-25,o.y-25,50,50);else{ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill()}}else{ctx.fillStyle=o.kind==='bullet'?'#6be7ff':'#ff5da8';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(o.x,o.y,o.r||5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}})}if(game==='orbit')objects.forEach(o=>{ctx.fillStyle=o.kind==='bullet'?'#6be7ff':'#ff5da8';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(o.x,o.y,o.r||5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0})}
 function endRun(){running=false;cancelAnimationFrame(raf);$('status').textContent='GAME OVER';overlay.style.display='grid';$('overlayTitle').textContent='Run complete';$('overlayText').textContent=`Score ${Math.floor(score)} · best ${best}`;$('start').textContent='PLAY AGAIN'}
-let audioCtx;function tone(i){if(!soundEnabled)return;if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=[261,329,392,523][i];g.gain.value=.08;o.connect(g).connect(audioCtx.destination);o.start();setTimeout(()=>o.stop(),250)}
+let audioCtx;function tone(i){if(!soundEnabled)return;if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=[261,329,392,523][i];g.gain.value=.08*(soundVolume/100);o.connect(g).connect(audioCtx.destination);o.start();setTimeout(()=>o.stop(),250)}
 function startSignal(){signal=[];input=[];score=0;addStep();showSignal()}function addStep(){signal.push(Math.floor(Math.random()*4))}function showSignal(){showing=true;$('status').textContent='WATCH';$('start').style.display='none';let i=0;let timer=setInterval(()=>{pad.querySelectorAll('button').forEach(b=>b.classList.remove('flash'));if(i>=signal.length){clearInterval(timer);showing=false;$('status').textContent='REPEAT';return}let b=pad.querySelector('[data-tone="'+signal[i]+'"]');b.classList.add('flash');tone(signal[i]);setTimeout(()=>b.classList.remove('flash'),330);i++},650)}
 pad.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(showing||!modal.classList.contains('open'))return;let i=Number(b.dataset.tone);b.classList.add('flash');tone(i);setTimeout(()=>b.classList.remove('flash'),180);if(i!==signal[input.length]){endRun();overlay.style.display='grid';$('overlayTitle').textContent='Signal lost';$('overlayText').textContent=`Pattern length ${signal.length-1}`;$('start').textContent='TRY AGAIN';$('start').style.display='inline-block';return}input.push(i);if(input.length===signal.length){score+=100;updateHud();input=[];$('status').textContent='NEXT SIGNAL';setTimeout(()=>{addStep();showSignal()},650)}});
 let cipherSignal=[],cipherInput=[],cipherShowing=false;
