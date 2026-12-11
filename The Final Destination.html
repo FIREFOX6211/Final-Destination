@@ -75,6 +75,8 @@ html[data-reduced-motion="true"],html[data-reduced-motion="true"] *{scroll-behav
   --accent:#ff4fa9;
   --accent-soft:#ffb9dd;
   --accent-2:#9e67ff;
+  --theme-glow:#ff2f9d;
+  --theme-glow-2:#7d2cff;
   --surface:#111014;
 }
 html{background:var(--bg);scroll-padding-top:100px}
@@ -100,8 +102,8 @@ body::before,body::after{
   pointer-events:none;
   content:"";
 }
-body::before{top:-190px;left:-140px;background:#ff2f9d}
-body::after{top:24vh;right:-240px;background:#7d2cff}
+body::before{top:-190px;left:-140px;background:var(--theme-glow)}
+body::after{top:24vh;right:-240px;background:var(--theme-glow-2)}
 .wrap{width:min(1120px,calc(100% - 36px))}
 .topbar{
   position:sticky;
@@ -343,6 +345,11 @@ body::after{top:24vh;right:-240px;background:#7d2cff}
 body[data-theme="cyan"]{--accent:#61dfff;--accent-soft:#c2f5ff;--accent-2:#7b78ff}
 body[data-theme="green"]{--accent:#72e8b3;--accent-soft:#c7ffe1;--accent-2:#6bbfe8}
 body[data-theme="amber"]{--accent:#ffbd62;--accent-soft:#ffe4b9;--accent-2:#ff6fa7}
+body[data-theme="usa"]{--accent:#b31942;--accent-soft:#dfe9f5;--accent-2:#0a3161;--theme-glow:#b31942;--theme-glow-2:#0a3161}
+body[data-theme="army"]{--accent:#4b5320;--accent-soft:#e0ca91;--accent-2:#c8aa6e;--theme-glow:#4b5320;--theme-glow-2:#c8aa6e}
+body[data-theme="usaf"]{--accent:#00308f;--accent-soft:#c7d9ed;--accent-2:#bd2c41;--theme-glow:#00308f;--theme-glow-2:#bd2c41}
+body[data-theme="usmc"]{--accent:#c8102e;--accent-soft:#f0d7a3;--accent-2:#003057;--theme-glow:#c8102e;--theme-glow-2:#003057}
+body[data-theme="uscg"]{--accent:#003366;--accent-soft:#dbe9f4;--accent-2:#e57200;--theme-glow:#003366;--theme-glow-2:#e57200}
 body[data-theme="cyan"] .button,body[data-theme="cyan"] .resource-link{background:linear-gradient(110deg,#61dfff,#7b78ff)}
 body[data-theme="green"] .button,body[data-theme="green"] .resource-link{background:linear-gradient(110deg,#72e8b3,#6bbfe8)}
 body[data-theme="amber"] .button,body[data-theme="amber"] .resource-link{background:linear-gradient(110deg,#ffbd62,#ff6fa7)}
@@ -437,6 +444,14 @@ function storageRemove(key){try{localStorage.removeItem(key)}catch(error){/* Ign
 let soundEnabled=storageGet('fd-setting-sound','on')!=='off';
 let soundVolume=(()=>{const stored=storageGet('fd-setting-volume','80'),value=Number(stored);return Number.isFinite(value)?Math.max(0,Math.min(100,value)):80})();
 const settingsDialog=$('settingsDialog'),soundSetting=$('soundSetting'),volumeSetting=$('volumeSetting'),volumeValue=$('volumeValue'),motionSetting=$('motionSetting'),themeSetting=$('themeSetting');
+const themeLabels={violet:'Violet',cyan:'Cyan',green:'Mint',amber:'Amber',usa:'USA',army:'ARMY',usaf:'USAF',usmc:'USMC',uscg:'USCG'};
+Object.entries(themeLabels).forEach(([value,label])=>{
+  if(Array.from(themeSetting.options).some(option=>option.value===value))return;
+  const option=document.createElement('option');
+  option.value=value;
+  option.textContent=label;
+  themeSetting.appendChild(option);
+});
 function applySettings(){
   soundSetting.checked=soundEnabled;
   volumeSetting.value=String(soundVolume);
@@ -447,7 +462,7 @@ function applySettings(){
   motionSetting.checked=storageGet('fd-setting-motion')==='on'||(storageGet('fd-setting-motion')===null&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.dataset.reducedMotion=motionSetting.checked?'true':'false';
   const theme=storageGet('fd-setting-theme');
-  themeSetting.value=['cyan','green','amber'].includes(theme)?theme:'violet';
+  themeSetting.value=Object.prototype.hasOwnProperty.call(themeLabels,theme)?theme:'violet';
   document.body.dataset.theme=themeSetting.value;
 }
 applySettings();
@@ -528,16 +543,29 @@ document.querySelector('.links').appendChild(adminButton);
 const adminDialog=document.createElement('dialog');
 adminDialog.className='settings-dialog admin-dialog';
 adminDialog.setAttribute('aria-labelledby','adminTitle');
-adminDialog.innerHTML=`<div class="head"><strong id="adminTitle">ADMIN CONSOLE</strong><button class="close" type="button" aria-label="Close admin console">×</button></div><div class="settings-body"><form class="admin-login" id="adminLoginForm"><h2>Admin access</h2><p>Enter the password to open the local console.</p><label for="adminPassword">Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" required><p class="admin-error" id="adminLoginError" role="alert"></p><button class="button" type="submit">UNLOCK CONSOLE</button></form><section id="adminPanel" hidden><h2>Arcade data</h2><p>Saved scores and preferences on this device.</p><p class="admin-warning">This static page checks access in your browser; it does not provide server-side security.</p><ul class="admin-scores" id="adminScores"></ul><p class="admin-status" id="adminStatus" role="status"></p><div class="settings-actions"><button id="clearAdminData" type="button">CLEAR SAVED DATA</button><button id="adminLogout" type="button">LOG OUT</button></div></section></div>`;
+adminDialog.innerHTML=`<div class="head"><strong id="adminTitle">ADMIN CONSOLE</strong><button class="close" type="button" aria-label="Close admin console">×</button></div><div class="settings-body"><form class="admin-login" id="adminLoginForm"><h2>Admin access</h2><p>Enter the password to open the local console.</p><label for="adminPassword">Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" required><p class="admin-error" id="adminLoginError" role="alert"></p><button class="button" type="submit">UNLOCK CONSOLE</button></form><section id="adminPanel" hidden><h2>Arcade data</h2><p>Saved scores and preferences on this device.</p><section class="settings-group" aria-labelledby="adminThemeGroup"><h3 id="adminThemeGroup">Site color theme</h3><div class="setting-row"><div><label for="adminThemeSetting">Theme</label><small>Applies to this browser and saves as your appearance preference.</small></div><select id="adminThemeSetting"></select></div></section><p class="admin-warning">This static page checks access in your browser; it does not provide server-side security.</p><ul class="admin-scores" id="adminScores"></ul><p class="admin-status" id="adminStatus" role="status"></p><div class="settings-actions"><button id="clearAdminData" type="button">CLEAR SAVED DATA</button><button id="adminLogout" type="button">LOG OUT</button></div></section></div>`;
 document.body.appendChild(adminDialog);
 const adminLoginForm=adminDialog.querySelector('#adminLoginForm');
 const adminPanel=adminDialog.querySelector('#adminPanel');
 const adminLoginError=adminDialog.querySelector('#adminLoginError');
 const adminStatus=adminDialog.querySelector('#adminStatus');
 const adminPassword=adminDialog.querySelector('#adminPassword');
+const adminThemeSetting=adminDialog.querySelector('#adminThemeSetting');
+Object.entries(themeLabels).forEach(([value,label])=>{
+  const option=document.createElement('option');
+  option.value=value;
+  option.textContent=label;
+  adminThemeSetting.appendChild(option);
+});
 adminButton.onclick=()=>{adminDialog.showModal();adminPassword.focus()};
 adminDialog.querySelector('.close').onclick=()=>adminDialog.close();
 adminDialog.querySelector('#adminLogout').onclick=()=>adminDialog.close();
+adminThemeSetting.onchange=()=>{
+  const selectedTheme=adminThemeSetting.value;
+  saveSetting('fd-setting-theme',selectedTheme);
+  if(document.body.dataset.theme===selectedTheme)adminStatus.textContent=`${themeLabels[selectedTheme]} theme saved on this device.`;
+  else{adminThemeSetting.value=document.body.dataset.theme;adminStatus.textContent='Unable to save the theme preference in this browser.'}
+};
 adminDialog.addEventListener('click',event=>{if(event.target===adminDialog)adminDialog.close()});
 adminDialog.addEventListener('close',()=>{adminLoginForm.hidden=false;adminPanel.hidden=true;adminLoginForm.reset();adminLoginError.textContent='';adminStatus.textContent=''});
 adminLoginForm.addEventListener('submit',async event=>{
@@ -565,6 +593,8 @@ adminLoginForm.addEventListener('submit',async event=>{
 function renderAdminScores(){
   const scoreList=adminDialog.querySelector('#adminScores');
   scoreList.replaceChildren();
+  const savedTheme=storageGet('fd-setting-theme');
+  adminThemeSetting.value=Object.prototype.hasOwnProperty.call(themeLabels,savedTheme)?savedTheme:'violet';
   try{
     Object.entries(names).forEach(([id,label])=>{
       const saved=localStorage.getItem(`fd-${id}-best`);
@@ -590,6 +620,9 @@ adminDialog.querySelector('#clearAdminData').onclick=()=>{
   const keysToClear=[...Object.keys(names).map(id=>`fd-${id}-best`),'fd-setting-sound','fd-setting-volume','fd-setting-motion','fd-setting-theme'];
   try{
     keysToClear.forEach(key=>localStorage.removeItem(key));
+    soundEnabled=true;
+    soundVolume=80;
+    applySettings();
     if(renderAdminScores())adminStatus.textContent='Saved scores and preferences were cleared on this device.';
   }catch(error){
     console.error('Unable to clear saved arcade data.',error);
